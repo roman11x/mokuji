@@ -45,6 +45,36 @@ private const val VIEWER_QUERY = """
 }
 """
 
+// the query string for the library
+private const val LIBRARY_QUERY = $$"""
+    query ($userId: Int) {
+  MediaListCollection(userId: $userId, type: MANGA) {
+    hasNextChunk
+    lists {
+      entries {
+        id
+        status
+        progress
+        repeat
+        media {
+          title {
+            userPreferred
+            romaji
+            english
+            native
+          }
+          coverImage {
+            large
+          }
+          chapters
+          status
+        }
+      }
+    }
+  }
+}
+"""
+
 // we need to convert the query and the variables to JSON
 // so that the API can understand them
 @Serializable
@@ -61,6 +91,17 @@ data class SearchRequest(
 @Serializable
 data class ViewerRequest(
     val query: String
+)
+
+@Serializable
+data class LibraryVariables(
+    val userId: Int
+)
+
+@Serializable
+data class LibraryRequest(
+    val query: String,
+    val variables: LibraryVariables
 )
 
 private const val ANILIST_URL =
@@ -93,6 +134,22 @@ class AniListApi(private val httpClient: HttpClient) {
                 )
             )
         }.body() //get the body of the reply
+
+        checkErrors(reply.errors)
+        return reply
+    }
+
+    suspend fun fetchLibrary(userId: Int, token: String): LibraryReply {
+        val reply: LibraryReply = httpClient.post(ANILIST_URL) {
+            contentType(ContentType.Application.Json)
+            bearerAuth(token)
+            setBody(
+                LibraryRequest(
+                    query = LIBRARY_QUERY,
+                    variables = LibraryVariables(userId = userId)
+                )
+            )
+        }.body()
 
         checkErrors(reply.errors)
         return reply
