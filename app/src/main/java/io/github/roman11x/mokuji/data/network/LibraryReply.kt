@@ -1,5 +1,9 @@
 package io.github.roman11x.mokuji.data.network
 
+import io.github.roman11x.mokuji.data.EntryMedia
+import io.github.roman11x.mokuji.data.UserLibraryEntry
+import io.github.roman11x.mokuji.data.toEntryStatus
+import io.github.roman11x.mokuji.data.toMediaStatus
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -46,3 +50,28 @@ data class LibraryMedia(
     val status: String? // the status of the manga. E.G FINISHED, RELEASING
 )
 
+/**
+ * convert the reply's library entry into a user facing library entry
+ * If the media, entryStatus or title are null it returns null
+ * We want to discard such entries because null media cannot be displayed
+ * if the title is null, there's nothing else we can fall back on if there's no image
+ * and if there's no entry status we can't put it on any of the tabs
+ */
+fun LibraryEntry.toUserLibraryEntry(): UserLibraryEntry? {
+    val displayTitle = media?.title.toDisplayTitle() ?: return null
+    val entryStatus = toEntryStatus(status) ?: return null
+
+    val entryMedia = EntryMedia(
+        title = displayTitle,
+        coverUrl = media?.coverImage?.large,
+        chapters = media?.chapters,
+        mediaStatus = toMediaStatus(media?.status)
+    )
+    return UserLibraryEntry(
+        id = id,
+        entryStatus = entryStatus,
+        progress = progress,
+        repeat = repeat,
+        media = entryMedia
+    )
+}
