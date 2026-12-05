@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.roman11x.mokuji.ui.auth.LoginScreen
 import io.github.roman11x.mokuji.ui.auth.LoginUiState
 import io.github.roman11x.mokuji.ui.auth.LoginViewModel
+import io.github.roman11x.mokuji.ui.library.LibraryScreen
 import io.github.roman11x.mokuji.ui.search.SearchScreen
 
 /**
@@ -161,7 +162,7 @@ fun MainAppScaffold(onLogout: () -> Unit, modifier: Modifier = Modifier) {
         }
     ) { innerPadding ->
         when (chosen) {
-            MokujiTab.LIBRARY -> Text(modifier = Modifier.padding(innerPadding), text = "Library")
+            MokujiTab.LIBRARY -> LibraryScreen(modifier = Modifier.padding(innerPadding))
             MokujiTab.SEARCH -> SearchScreen(modifier = Modifier.padding(innerPadding))
             MokujiTab.STATS -> Text(modifier = Modifier.padding(innerPadding), text = "Statistics")
         }

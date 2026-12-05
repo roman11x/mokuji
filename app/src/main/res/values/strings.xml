@@ -20,4 +20,8 @@
     <string name="more_options">More Options</string>
     <string name="log_out">Log Out</string>
     <string name="library_error">Couldn\'t load your library</string>
+    <string name="library_reading_tab">Reading</string>
+    <string name="library_completed_tab">Completed</string>
+    <string name="library_planning_tab">Planning</string>
+    <string name="library_dropped_tab">Dropped</string>
 </resources>
