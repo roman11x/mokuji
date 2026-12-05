@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +56,7 @@ fun LibraryScreen(
             }
 
             is LibraryUiState.Content -> {
-                Column(modifier = modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
                     // PrimaryTabRow tracks position by Int index, while Tab tracks selection by Boolean.
                     // Updating selectedTab triggers recomposition, so both stay in sync via one source of truth:
                     // - selectedTab.ordinal gives PrimaryTabRow the 0-based index to slide the indicator to.
