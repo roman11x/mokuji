@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -36,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import io.github.roman11x.mokuji.R
+import io.github.roman11x.mokuji.data.EntryStatus
 import io.github.roman11x.mokuji.data.UserLibraryEntry
 
 enum class LibraryTab(
@@ -150,6 +153,9 @@ private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
     val emptyBox =
         ColorPainter(MaterialTheme.colorScheme.secondaryContainer) //Material you secondary color
     val media = entry.media
+    val entryStatus = entry.entryStatus
+    val entryProgress = entry.progress
+    val mediaChapters = media.chapters
     Column(modifier = modifier) {
         AsyncImage(
             model = media.coverUrl,
@@ -173,7 +179,70 @@ private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .padding(top = 4.dp, start = 2.dp, end = 2.dp)
         )
+        if (entryProgress != null && mediaChapters != null) {
+            if (entryStatus != EntryStatus.PLANNING && entryStatus != EntryStatus.COMPLETED) {
+                UserProgressIndicator(
+                    entryProgress = entryProgress,
+                    mediaChapters = mediaChapters
+                )
+            }
+        }
     }
+}
+
+/**
+ * Displays the user's reading progress for a manga entry, including numerical chapter count and a progress bar.
+ *
+ * @param entryProgress The number of chapters read by the user.
+ * @param mediaChapters The total number of chapters in the manga.
+ * @param modifier The modifier to be applied to the progress layout.
+ */
+@Composable
+private fun UserProgressIndicator(
+    entryProgress: Int,
+    mediaChapters: Int,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        val userProgress =
+            if (mediaChapters > 0) entryProgress.toFloat() / mediaChapters.toFloat() else 0f
+        ProgressText(
+            entryProgress = entryProgress,
+            mediaChapters = mediaChapters
+        )
+
+        LinearProgressIndicator(
+            progress = { userProgress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+        )
+    }
+}
+
+/**
+ * Displays formatted numerical progress text (e.g., "12 / 45 ch").
+ *
+ * @param entryProgress The number of chapters read by the user.
+ * @param mediaChapters The total number of chapters in the manga.
+ */
+@Composable
+private fun ProgressText(
+    entryProgress: Int, mediaChapters: Int,
+) {
+    Text(
+        text = stringResource(
+            R.string.numerical_progress,
+            entryProgress, mediaChapters
+        ),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 2.dp)
+    )
 }
 
 
