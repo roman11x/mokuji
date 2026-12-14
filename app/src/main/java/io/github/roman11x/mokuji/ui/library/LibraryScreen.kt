@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -21,10 +24,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import io.github.roman11x.mokuji.R
 import io.github.roman11x.mokuji.data.UserLibraryEntry
 
@@ -123,8 +133,47 @@ fun ContentGrid(contentList: List<UserLibraryEntry>, modifier: Modifier = Modifi
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
         ) {
             items(contentList, key = { it.id }) { entry ->
-                Text(entry.media.title)
+                EntryCard(entry = entry)
             }
         }
     }
 }
+
+/**
+ * Displays an individual manga entry card containing its cover image and reading metadata.
+ *
+ * @param entry The [UserLibraryEntry] containing manga media details and reading progress.
+ * @param modifier The modifier to be applied to the card layout.
+ */
+@Composable
+private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
+    val emptyBox =
+        ColorPainter(MaterialTheme.colorScheme.secondaryContainer) //Material you secondary color
+    val media = entry.media
+    Column(modifier = modifier) {
+        AsyncImage(
+            model = media.coverUrl,
+            contentDescription = null, //decorative, the entry title is displayed regardless
+            contentScale = ContentScale.Crop,
+            placeholder = emptyBox,
+            error = emptyBox,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(230f / 325f) //AniList large cover ratio: 230 x 325 px
+                .clip(RoundedCornerShape(8.dp))
+        )
+        Text(
+            text = media.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, start = 2.dp, end = 2.dp)
+        )
+    }
+}
+
+
