@@ -1,10 +1,16 @@
 package io.github.roman11x.mokuji.ui.library
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -20,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.roman11x.mokuji.R
+import io.github.roman11x.mokuji.data.UserLibraryEntry
 
 enum class LibraryTab(
     val tabResId: Int
@@ -73,14 +80,50 @@ fun LibraryScreen(
                             )
                         }
                     }
-                    when (selectedTab) {
-                        LibraryTab.READING -> Text("Reading List Size: ${state.readingList.size}")
-                        LibraryTab.PLANNING -> Text("Planning List Size: ${state.planningList.size}")
-                        LibraryTab.COMPLETED -> Text("Completed List Size: ${state.completedList.size}")
-                        LibraryTab.DROPPED -> Text("Dropped List Size: ${state.droppedList.size}")
+                    val currentList = when (selectedTab) {
+                        LibraryTab.READING -> state.readingList
+                        LibraryTab.PLANNING -> state.planningList
+                        LibraryTab.COMPLETED -> state.completedList
+                        LibraryTab.DROPPED -> state.droppedList
                     }
-
+                    ContentGrid(
+                        contentList = currentList,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Displays a grid of manga entries for the selected library tab.
+ * Displays a centered empty state message if [contentList] is empty.
+ *
+ * @param contentList The list of [UserLibraryEntry] items to display.
+ * @param modifier The modifier to be applied to the grid or empty state container.
+ */
+@Composable
+fun ContentGrid(contentList: List<UserLibraryEntry>, modifier: Modifier = Modifier) {
+    if (contentList.isEmpty()) {
+        Box(modifier = modifier.fillMaxSize()) {
+            Text(
+                text = stringResource(R.string.nothing_to_show),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+    } else {
+        LazyVerticalGrid(
+            modifier = modifier.fillMaxSize(),
+            columns = GridCells.Adaptive(minSize = 128.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            items(contentList, key = { it.id }) { entry ->
+                Text(entry.media.title)
             }
         }
     }
