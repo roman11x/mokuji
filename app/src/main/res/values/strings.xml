@@ -26,4 +26,11 @@
     <string name="library_dropped_tab">Dropped</string>
     <string name="nothing_to_show">Nothing to show</string>
     <string name="numerical_progress">%1$d / %2$d ch</string>
+    <string name="ongoing_progress">%1$d / ongoing</string>
+    <string name="hiatus_progress">%1$d / on hiatus</string>
+    <string name="cancelled_progress">%1$d / cancelled</string>
+    <plurals name="chapters_read_progress">
+        <item quantity="one">%1$d chapter read</item>
+        <item quantity="other">%1$d chapters read</item>
+    </plurals>
 </resources>

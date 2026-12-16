@@ -1,5 +1,6 @@
 package io.github.roman11x.mokuji.ui.library
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import io.github.roman11x.mokuji.R
 import io.github.roman11x.mokuji.data.EntryStatus
+import io.github.roman11x.mokuji.data.MediaStatus
 import io.github.roman11x.mokuji.data.UserLibraryEntry
 
 enum class LibraryTab(
@@ -156,6 +159,7 @@ private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
     val entryStatus = entry.entryStatus
     val entryProgress = entry.progress
     val mediaChapters = media.chapters
+    val mediaStatus = media.mediaStatus
     Column(modifier = modifier) {
         AsyncImage(
             model = media.coverUrl,
@@ -179,13 +183,57 @@ private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .padding(top = 4.dp, start = 2.dp, end = 2.dp)
         )
-        if (entryProgress != null && mediaChapters != null) {
+        EntryProgress(
+            entryProgress = entryProgress,
+            mediaChapters = mediaChapters,
+            entryStatus = entryStatus,
+            mediaStatus = mediaStatus
+        )
+    }
+}
+
+/**
+ * Selects and renders the appropriate progress component based on chapter availability and reading status.
+ *
+ * @param entryProgress The number of chapters read by the user, or null if unrecorded.
+ * @param mediaChapters The total number of chapters in the manga, or null if ongoing/unknown.
+ * @param entryStatus The reading status of the entry (e.g., CURRENT, COMPLETED, PLANNING).
+ * @param mediaStatus The release status of the manga (e.g., RELEASING, HIATUS, CANCELLED).
+ * @param modifier The modifier to be applied to the progress layout.
+ */
+@Composable
+private fun EntryProgress(
+    entryProgress: Int?,
+    mediaChapters: Int?,
+    entryStatus: EntryStatus,
+    mediaStatus: MediaStatus?,
+    modifier: Modifier = Modifier
+) {
+    if (entryProgress == null) return
+
+    when {
+        mediaChapters != null -> {
             if (entryStatus != EntryStatus.PLANNING && entryStatus != EntryStatus.COMPLETED) {
                 UserProgressIndicator(
                     entryProgress = entryProgress,
-                    mediaChapters = mediaChapters
+                    mediaChapters = mediaChapters,
+                    modifier = modifier
+                )
+            } else {
+                FiniteProgressText(
+                    entryProgress = entryProgress,
+                    mediaChapters = mediaChapters,
+                    modifier = modifier
                 )
             }
+        }
+
+        else -> {
+            NonFiniteProgressText(
+                entryProgress = entryProgress,
+                mediaStatus = mediaStatus,
+                modifier = modifier
+            )
         }
     }
 }
@@ -209,7 +257,7 @@ private fun UserProgressIndicator(
     ) {
         val userProgress =
             if (mediaChapters > 0) entryProgress.toFloat() / mediaChapters.toFloat() else 0f
-        ProgressText(
+        FiniteProgressText(
             entryProgress = entryProgress,
             mediaChapters = mediaChapters
         )
@@ -229,19 +277,81 @@ private fun UserProgressIndicator(
  *
  * @param entryProgress The number of chapters read by the user.
  * @param mediaChapters The total number of chapters in the manga.
+ * @param modifier The modifier to be applied to the text layout.
  */
 @Composable
-private fun ProgressText(
-    entryProgress: Int, mediaChapters: Int,
+private fun FiniteProgressText(
+    entryProgress: Int,
+    mediaChapters: Int,
+    modifier: Modifier = Modifier
 ) {
-    Text(
+    ProgressText(
         text = stringResource(
             R.string.numerical_progress,
             entryProgress, mediaChapters
         ),
+        modifier = modifier
+    )
+}
+
+/**
+ * Displays reading progress text for manga with ongoing or unknown chapter counts based on [mediaStatus]
+ * (e.g., "12 / ongoing", "12 / on hiatus", or "12 chapters read").
+ *
+ * @param entryProgress The number of chapters read by the user.
+ * @param mediaStatus The release status of the manga (e.g., RELEASING, HIATUS, CANCELLED).
+ * @param modifier The modifier to be applied to the text layout.
+ */
+@Composable
+private fun NonFiniteProgressText(
+    entryProgress: Int,
+    mediaStatus: MediaStatus?,
+    modifier: Modifier = Modifier
+) {
+    @Composable
+    fun format(@StringRes id: Int) = stringResource(id, entryProgress)
+
+    val textString = when (mediaStatus) {
+
+        MediaStatus.RELEASING -> format(R.string.ongoing_progress)
+
+        MediaStatus.HIATUS -> format(R.string.hiatus_progress)
+
+        MediaStatus.CANCELLED -> format(R.string.cancelled_progress)
+
+        null, MediaStatus.FINISHED, MediaStatus.NOT_YET_RELEASED -> {
+            pluralStringResource(
+                R.plurals.chapters_read_progress,
+                count = entryProgress,
+                entryProgress
+            )
+        }
+    }
+    ProgressText(
+        text = textString,
+        modifier = modifier
+    )
+}
+
+/**
+ * Renders styled reading progress text centered across the card width.
+ *
+ * @param text The pre-formatted progress text string to display.
+ * @param modifier The modifier to be applied to the text layout.
+ */
+@Composable
+private fun ProgressText(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 2.dp)
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 2.dp)
     )
 }
 
