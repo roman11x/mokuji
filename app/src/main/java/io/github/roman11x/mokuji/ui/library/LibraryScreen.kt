@@ -45,6 +45,11 @@ import io.github.roman11x.mokuji.data.EntryStatus
 import io.github.roman11x.mokuji.data.MediaStatus
 import io.github.roman11x.mokuji.data.UserLibraryEntry
 
+/**
+ * Represents the sub-tabs displayed on the Library screen for filtering manga entries by reading status.
+ *
+ * @property tabResId String resource ID for the tab label.
+ */
 enum class LibraryTab(
     val tabResId: Int
 ) {
@@ -54,6 +59,13 @@ enum class LibraryTab(
     DROPPED(R.string.library_dropped_tab),
 }
 
+/**
+ * Displays the Library screen for viewing and filtering the user's manga collection by reading status.
+ * Handles state transitions for [LibraryUiState.Loading], [LibraryUiState.Error], and [LibraryUiState.Content].
+ *
+ * @param modifier The modifier to be applied to the root screen layout.
+ * @param libraryViewModel The [LibraryViewModel] managing state and data loading for this screen.
+ */
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
