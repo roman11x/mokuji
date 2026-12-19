@@ -120,7 +120,7 @@ fun LibraryScreen(
  * @param modifier The modifier to be applied to the grid or empty state container.
  */
 @Composable
-fun ContentGrid(contentList: List<UserLibraryEntry>, modifier: Modifier = Modifier) {
+private fun ContentGrid(contentList: List<UserLibraryEntry>, modifier: Modifier = Modifier) {
     if (contentList.isEmpty()) {
         Box(modifier = modifier.fillMaxSize()) {
             Text(
