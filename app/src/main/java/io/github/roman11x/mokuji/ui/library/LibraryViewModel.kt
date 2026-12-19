@@ -18,8 +18,6 @@ import io.github.roman11x.mokuji.data.network.AniListException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -47,18 +45,38 @@ class LibraryViewModel(
 
     init {
         viewModelScope.launch {
-            loadLibrary()
+            checkIdAndLoad()
         }
     }
 
     /**
-     * Fetches the user's ID from storage and loads their library entries from AniList.
-     * Categorizes the returned entries into their respective reading lists.
-     * Updates [_uiState] to [LibraryUiState.Content] on success or [LibraryUiState.Error] on failure.
+     * Continuously observes the user ID stream from [authRepository].
+     * Loads the library when a valid user ID is emitted, or resets [_uiState] to [LibraryUiState.Loading]
+     * when the user logs out (ID becomes null) to clear previous user data from memory.
      */
-    private suspend fun loadLibrary() {
+    private suspend fun checkIdAndLoad() {
         try {
-            val id = authRepository.idStream.filterNotNull().first()
+            authRepository.idStream.collect { id ->
+                if (id != null) {
+                    loadLibrary(id)
+                } else {
+                    _uiState.value =
+                        LibraryUiState.Loading // clear the previous library from memory
+                }
+            }
+        } catch (e: IOException) {
+            _uiState.value = LibraryUiState.Error(R.string.library_error)
+        }
+    }
+
+    /**
+     * Fetches the user's library entries using [id] and categorizes them into their respective reading lists.
+     * Updates [_uiState] to [LibraryUiState.Content] on success or [LibraryUiState.Error] on failure.
+     *
+     * @param id The AniList user ID.
+     */
+    private suspend fun loadLibrary(id: Int) {
+        try {
             val userEntries = libraryRepository.getLibrary(id)
             val readingList = mutableListOf<UserLibraryEntry>()
             val completedList = mutableListOf<UserLibraryEntry>()
