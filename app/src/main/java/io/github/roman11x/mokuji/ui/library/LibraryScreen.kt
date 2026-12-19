@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -153,24 +154,15 @@ private fun ContentGrid(contentList: List<UserLibraryEntry>, modifier: Modifier 
  */
 @Composable
 private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
-    val emptyBox =
-        ColorPainter(MaterialTheme.colorScheme.secondaryContainer) //Material you secondary color
     val media = entry.media
     val entryStatus = entry.entryStatus
     val entryProgress = entry.progress
     val mediaChapters = media.chapters
     val mediaStatus = media.mediaStatus
     Column(modifier = modifier) {
-        AsyncImage(
-            model = media.coverUrl,
-            contentDescription = null, //decorative, the entry title is displayed regardless
-            contentScale = ContentScale.Crop,
-            placeholder = emptyBox,
-            error = emptyBox,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(230f / 325f) //AniList large cover ratio: 230 x 325 px
-                .clip(RoundedCornerShape(8.dp))
+        EntryCover(
+            mediaUrl = media.coverUrl,
+            entryStatus = entryStatus
         )
         Text(
             text = media.title,
@@ -189,6 +181,52 @@ private fun EntryCard(entry: UserLibraryEntry, modifier: Modifier = Modifier) {
             entryStatus = entryStatus,
             mediaStatus = mediaStatus
         )
+    }
+}
+
+/**
+ * Displays the manga cover image with an optional overlay badge (e.g., "Rereading" for [EntryStatus.REPEATING]).
+ *
+ * @param mediaUrl The URL string of the cover image, or null if unrecorded.
+ * @param entryStatus The reading status of the entry used to determine if a status badge overlay should be displayed.
+ * @param modifier The modifier to be applied to the cover container layout.
+ */
+@Composable
+private fun EntryCover(
+    mediaUrl: String?,
+    entryStatus: EntryStatus,
+    modifier: Modifier = Modifier
+) {
+    val emptyBox =
+        ColorPainter(MaterialTheme.colorScheme.secondaryContainer) //Material you secondary color
+
+    Box(modifier = modifier) {
+        AsyncImage(
+            model = mediaUrl,
+            contentDescription = null, //decorative, the entry title is displayed regardless
+            contentScale = ContentScale.Crop,
+            placeholder = emptyBox,
+            error = emptyBox,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(230f / 325f) //AniList large cover ratio: 230 x 325 px
+                .clip(RoundedCornerShape(8.dp))
+        )
+        if (entryStatus == EntryStatus.REPEATING) {
+            Badge(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.rereading_badge),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
+
     }
 }
 
