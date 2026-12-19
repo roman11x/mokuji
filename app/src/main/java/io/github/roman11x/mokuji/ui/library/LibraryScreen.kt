@@ -81,7 +81,7 @@ fun LibraryScreen(
 
             is LibraryUiState.Content -> {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    // PrimaryTabRow tracks position by Int index, while Tab tracks selection by Boolean.
+                    // PrimaryScrollableTabRow tracks position by Int index, while Tab tracks selection by Boolean.
                     // Updating selectedTab triggers recomposition, so both stay in sync via one source of truth:
                     // - selectedTab.ordinal gives PrimaryTabRow the 0-based index to slide the indicator to.
                     // - selectedTab == tab tells each Tab whether to highlight itself.
