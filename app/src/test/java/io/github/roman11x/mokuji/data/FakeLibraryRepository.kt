@@ -8,7 +8,7 @@ import java.io.IOException
  * Fake implementation of [LibraryRepository] used for testing.
  *
  * @param authRepo The [AuthRepository] used to verify token presence.
- * @param exception the [Exception] to be thrown: No Internet, AniList error
+ * @param exception the [Exception] due to AniList error
  * @param isConnected whether the network connection is available
  */
 class FakeLibraryRepository(

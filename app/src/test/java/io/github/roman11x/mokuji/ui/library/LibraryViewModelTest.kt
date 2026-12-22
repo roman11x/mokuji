@@ -21,7 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 
 class LibraryViewModelTest {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -90,7 +89,7 @@ class LibraryViewModelTest {
     fun `uiState stays Loading when theres an id but no token`() {
         val authRepo = FakeAuthRepository(initialId = 1)
         val loggedErrors = mutableListOf<Exception>()
-        val message = "No Token is Saved"
+
 
         val viewModel = LibraryViewModel(
             authRepository = authRepo,
