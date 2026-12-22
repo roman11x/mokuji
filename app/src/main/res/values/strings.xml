@@ -19,4 +19,19 @@
     <string name="stats_title">My Reading Journey</string>
     <string name="more_options">More Options</string>
     <string name="log_out">Log Out</string>
+    <string name="library_error">Couldn\'t load your library</string>
+    <string name="library_reading_tab">Reading</string>
+    <string name="library_completed_tab">Completed</string>
+    <string name="library_planning_tab">Planning</string>
+    <string name="library_dropped_tab">Dropped</string>
+    <string name="nothing_to_show">Nothing to show</string>
+    <string name="numerical_progress">%1$d / %2$d ch</string>
+    <string name="ongoing_progress">%1$d / ongoing</string>
+    <string name="hiatus_progress">%1$d / on hiatus</string>
+    <string name="cancelled_progress">%1$d / cancelled</string>
+    <string name="rereading_badge">Rereading</string>
+    <plurals name="chapters_read_progress">
+        <item quantity="one">%1$d chapter read</item>
+        <item quantity="other">%1$d chapters read</item>
+    </plurals>
 </resources>

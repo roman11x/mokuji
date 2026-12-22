@@ -1,8 +1,8 @@
 package io.github.roman11x.mokuji.data.network
 
 import io.github.roman11x.mokuji.data.Manga
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * This file serializes the JSON reply from the Anilist API
@@ -13,10 +13,6 @@ data class MangaReply(
     val errors: List<AniListError> = emptyList() //on a successful request, the errors key is missing
 )
 
-@Serializable
-data class AniListError(
-    val message: String
-)
 
 @Serializable
 data class SearchData(
@@ -38,29 +34,17 @@ data class SearchMedia(
     val coverImage: CoverImage?
 )
 
-@Serializable
-data class Title(
-    val userPreferred: String?,
-    val romaji: String?,
-    val english: String?,
-    val native: String?
-)
 
 @Serializable
 data class StartDate(
     val year: Int?
 )
 
-@Serializable
-data class CoverImage(
-    val large: String?
-)
+
 // converts the search media to a Manga object
 fun SearchMedia.toManga(): Manga? {
-    val displayTitle = title?.userPreferred
-        ?: title?.romaji
-        ?: title?.english
-        ?: title?.native ?: return null // no title in any language, drop this manga
+    val displayTitle =
+        title.toDisplayTitle() ?: return null // no title in any language, drop this manga
 
     return Manga(
         id = id,
