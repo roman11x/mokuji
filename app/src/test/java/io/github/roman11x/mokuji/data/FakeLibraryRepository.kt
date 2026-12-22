@@ -2,28 +2,33 @@ package io.github.roman11x.mokuji.data
 
 import io.github.roman11x.mokuji.data.auth.AuthRepository
 import kotlinx.coroutines.flow.first
+import java.io.IOException
 
 /**
  * Fake implementation of [LibraryRepository] used for testing.
  *
  * @param authRepo The [AuthRepository] used to verify token presence.
  * @param exception the [Exception] to be thrown: No Internet, AniList error
+ * @param isConnected whether the network connection is available
  */
 class FakeLibraryRepository(
     private val authRepo: AuthRepository,
-    private val exception: Exception? = null
+    private val exception: Exception? = null,
+    var isConnected: Boolean = true
 ) : LibraryRepository {
 
     override suspend fun getLibrary(userId: Int): List<UserLibraryEntry> {
         authRepo.tokenStream.first() ?: throw InvalidTokenException("No Token is Saved")
+        if (!isConnected) {
+            throw IOException()
+        }
         if (exception != null) {
             throw exception
         }
-        return defaultFakeUserLibraryEntries
+        return if (userId == 1) userALibraryEntries else userBLibraryEntries
     }
 
-
-    private val defaultFakeUserLibraryEntries = listOf(
+    private val userALibraryEntries = listOf(
         UserLibraryEntry(
             id = 1,
             entryStatus = EntryStatus.CURRENT,
@@ -94,6 +99,33 @@ class FakeLibraryRepository(
                 coverUrl = "https://example.com/tg.jpg",
                 chapters = null,
                 mediaStatus = MediaStatus.HIATUS
+            )
+        )
+    )
+
+    private val userBLibraryEntries = listOf(
+        UserLibraryEntry(
+            id = 101,
+            entryStatus = EntryStatus.CURRENT,
+            progress = 500,
+            repeat = 0,
+            media = EntryMedia(
+                title = "One Piece",
+                coverUrl = "https://example.com/onepiece.jpg",
+                chapters = 1100,
+                mediaStatus = MediaStatus.RELEASING
+            )
+        ),
+        UserLibraryEntry(
+            id = 102,
+            entryStatus = EntryStatus.COMPLETED,
+            progress = 700,
+            repeat = 0,
+            media = EntryMedia(
+                title = "Naruto",
+                coverUrl = "https://example.com/naruto.jpg",
+                chapters = 700,
+                mediaStatus = MediaStatus.FINISHED
             )
         )
     )
